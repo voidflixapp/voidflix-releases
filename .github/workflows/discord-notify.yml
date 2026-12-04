@@ -14,10 +14,11 @@ jobs:
         run: |
           curl -H "Content-Type: application/json" \
                -d "{
+                 \"content\": \"@everyone\",
                  \"username\": \"VoidFlix Bot\",
                  \"embeds\": [{
                    \"title\": \"🚨 VoidFlix ${{ github.event.release.tag_name }} is now available! 🚨\",
-                   \"description\": \"${{ github.event.release.body }}\n\n📥 **[Download Latest Version](https://voidflix.neocities.org/)**\",
+                   \"description\": \"${{ github.event.release.body }}\n\n📥 **[Download Latest Version](https://voidflix.neocities.org/)**\n\n👀 @everyone\",
                    \"url\": \"${{ github.event.release.html_url }}\",
                    \"color\": 3447003,
                    \"footer\": {\"text\": \"VoidFlix Bot • Auto Updater\"}
