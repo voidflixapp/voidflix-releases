@@ -1,0 +1,26 @@
+name: Discord Release Notification
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Discord notification
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          curl -H "Content-Type: application/json" \
+               -d "{
+                 \"username\": \"VoidFlix Bot\",
+                 \"embeds\": [{
+                   \"title\": \"🚨 VoidFlix ${{ github.event.release.tag_name }} is now available! 🚨\",
+                   \"description\": \"${{ github.event.release.body }}\n\n📥 **[Download Latest Version](https://voidflix.neocities.org/)**\",
+                   \"url\": \"${{ github.event.release.html_url }}\",
+                   \"color\": 3447003,
+                   \"footer\": {\"text\": \"VoidFlix Bot • Auto Updater\"}
+                 }]
+               }" \
+               "$DISCORD_WEBHOOK"
