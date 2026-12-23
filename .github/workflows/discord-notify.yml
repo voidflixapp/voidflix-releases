@@ -3,6 +3,15 @@ name: Discord Release Notification
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to announce, e.g. v1.5.1"
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
   notify:
@@ -10,23 +19,24 @@ jobs:
     steps:
       - name: Send Discord notification
         env:
+          GH_TOKEN: ${{ github.token }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          TAG: ${{ github.event.release.tag_name }}
-          BODY: ${{ github.event.release.body }}
-          RELEASE_URL: ${{ github.event.release.html_url }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: |
-          jq -n --arg tag "$TAG" --arg body "$BODY" --arg url "$RELEASE_URL" '
+          release_json=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName,body,url)
+
+          jq '
             "\n\n📥 **[Download Latest Version](https://voidflix.neocities.org/)**\n\n👀 @everyone" as $tail
             | {
                 content: "@everyone",
                 username: "VoidFlix Bot",
                 allowed_mentions: { parse: ["everyone"] },
                 embeds: [{
-                  title: "🚨 VoidFlix \($tag) is now available! 🚨",
-                  description: (($body | .[0:3900]) + $tail),
-                  url: $url,
+                  title: "🚨 VoidFlix \(.tagName) is now available! 🚨",
+                  description: (((.body // "") | .[0:3900]) + $tail),
+                  url: .url,
                   color: 3447003,
                   footer: { text: "VoidFlix Bot • Auto Updater" }
                 }]
-              }' |
+              }' <<<"$release_json" |
           curl --fail-with-body -sS -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK"
